@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>登山课</title>
+<style>
+:root{
+  --mist:#e6edf0; --snow:#f8fafb; --ink:#1b2a35; --soft:#546773; --line:#c3d0d6;
+  --pine:#2c6a5c; --pine2:#478473; --pine3:#6b9f90; --ghost:#cbd8dd; --glow:#d9532f; --on:#fff; --cap:#ffffff;
+  --glow-bg:#fbe5dd;
+}
+@media (prefers-color-scheme:dark){:root{
+  --mist:#131d25; --snow:#1c2933; --ink:#e4ecef; --soft:#9db0ba; --line:#344651;
+  --pine:#5cab96; --pine2:#438572; --pine3:#336657; --ghost:#2b3b46; --glow:#f58460; --on:#131d25; --cap:#e9f1f3;
+  --glow-bg:#46291f;
+}}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;background:var(--mist);color:var(--ink);font:16px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:8px;padding:7px 14px;white-space:nowrap}
+button:hover{border-color:var(--ink)}
+button.main{background:var(--ink);border-color:var(--ink);color:var(--mist)}
+button.main:hover{opacity:.88}
+button.plain{border-color:transparent;padding:7px 10px;color:var(--soft)}
+button.plain:hover{color:var(--ink);border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+button[aria-pressed=true]{background:var(--ink);color:var(--mist);border-color:var(--ink)}
+input,textarea,select{background:var(--snow);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0}
+textarea{width:100%;resize:vertical;line-height:1.6}
+::placeholder{color:var(--soft);opacity:1}
+:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:28px;line-height:1.35;font-weight:700;text-wrap:balance}
+h2{font-size:19px;font-weight:700}
+.soft{color:var(--soft)} .small{font-size:14px} .num{font-variant-numeric:tabular-nums}
+.err{color:var(--glow);font-size:14px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px 72px}
+.top{display:flex;align-items:center;gap:4px;max-width:1040px;margin:0 auto;padding:16px 24px}
+.top b{margin-right:auto;font-size:18px}
+.top button[aria-current=page]{color:var(--ink);font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.add{display:flex;gap:10px;margin:20px 0 6px;max-width:680px}
+.add input{flex:1;padding:12px 16px}
+.range{overflow-x:auto;margin:20px -24px 28px;border-bottom:2px solid var(--pine)}
+.range svg{display:block}
+.mt{cursor:pointer} .mt:focus-visible{outline:none} .mt:focus-visible .edge,.mt:hover .edge{stroke:var(--glow);stroke-width:2.5}
+svg text{fill:var(--ink);font-size:13px}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.list>li{display:flex;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.grow{flex:1;min-width:0}
+.name{font-weight:600;overflow-wrap:anywhere}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-top:32px}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;margin-top:20px}
+.vid{aspect-ratio:16/9;background:#0c1318;border-radius:10px;overflow:hidden;width:100%}
+.vid iframe,.vid>div{width:100%;height:100%;display:block;border:0}
+.field{display:block;margin-top:18px} .field>span{display:block;font-size:14px;color:var(--soft);margin-bottom:6px}
+.field input,.field textarea{width:100%}
+.pickl{max-height:60vh;overflow:auto;padding-right:8px} .pickl li{padding:0} .pickl label{display:flex;gap:12px;align-items:baseline;padding:9px 0;width:100%;cursor:pointer} .pickl .name{font-weight:400}
+.idx{min-width:28px;text-align:right}
+.segs li{gap:10px;padding:8px 0}
+.segs input.t{width:92px;text-align:center}
+.segs input.n{flex:1}
+/* 学习页 */
+.study{max-width:1360px;margin:0 auto;padding:10px 24px 20px;min-height:100vh;display:flex;flex-direction:column}
+.sbar{display:grid;grid-template-columns:1fr minmax(0,2fr) 1fr;align-items:center;margin-bottom:10px}
+.sbar .name{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar>:last-child{text-align:right}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;width:100%;margin:0 auto;max-width:calc((100vh - 292px)*16/9 + 320px);min-width:min(100%,780px)}
+.stage.solo{grid-template-columns:minmax(0,1fr);max-width:calc((100vh - 292px)*16/9);min-width:min(100%,480px)}
+.side{display:flex;flex-direction:column;min-height:0;position:relative}
+.nlist{flex:1 1 0;min-height:90px;overflow:auto;list-style:none;margin:6px 0 10px;padding:0}
+.nlist li{display:flex;gap:4px;align-items:baseline;padding:5px 0}
+.nlist p{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}
+.ts{border:0;padding:2px 6px 2px 0;color:var(--pine);font-size:14px;font-variant-numeric:tabular-nums}
+.ts:hover{text-decoration:underline}
+.x{border:0;padding:0 6px;color:var(--soft)}
+.camp{aspect-ratio:16/9;min-height:330px;width:100%;border-radius:10px;background:var(--snow);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px clamp(20px,8%,90px)}
+.trail{margin-top:10px} .trail svg{display:block;width:100%}
+.leg{cursor:pointer} .leg:focus-visible{outline:none} .leg:focus-visible circle,.leg:hover circle{stroke:var(--ink);stroke-width:3}
+.legname{display:flex;justify-content:space-between;gap:16px;font-size:14px}
+.ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.ctl .note{border-color:var(--glow);color:var(--glow)}
+.ctl select{padding:7px 10px}
+/* 收获、笔记、成就 */
+.quote{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px}
+.quote p{overflow-wrap:anywhere}
+.stats{display:flex;flex-wrap:wrap;gap:12px 48px;margin:22px 0 8px}
+.stats b{display:block;font-size:30px;line-height:1.25;font-variant-numeric:tabular-nums}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px 32px;margin-top:20px}
+.badge{display:flex;gap:14px;align-items:flex-start} .badge svg{flex:none}
+.badge.off .name{color:var(--soft);font-weight:500}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:var(--mist);padding:10px 20px;border-radius:8px;max-width:90vw;z-index:9}
+.notice{background:var(--glow-bg);border-radius:8px;padding:12px 16px;margin-top:16px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){
+  .flag{animation:rise .9s .25s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes rise{from{transform:translateY(38px);opacity:0}}
+}
+@media (max-width:820px){
+  .plan,.stage,.stage.solo{grid-template-columns:minmax(0,1fr);max-width:none}
+  .sbar{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+  .nlist{flex:none;max-height:220px;min-height:0} .camp{aspect-ratio:auto}
+  .quote{grid-template-columns:1fr;gap:4px}
+  .top{padding:12px 10px 12px 16px} .top .plain{padding:7px 7px} .wrap,.study{padding-left:16px;padding-right:16px} .range{margin-left:-16px;margin-right:-16px}
+  .list>li.vrow{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<nav class="top" id="nav"></nav>
+<main id="app"></main>
+<div id="toast" class="toast" role="status" hidden></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script>
+'use strict';
+/* ---------- 数据 ---------- */
+const KEY='dengshanke-v1',VID=/^[\w-]{11}$/,LID=/^[\w-]{12,80}$/;
+const blank=()=>({version:1,videos:[],lists:[],days:{},rate:1,notesOpen:true,lastBackup:0});
+let S=load();
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d?clean(d):blank()}catch(e){return blank()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存失败：浏览器不允许存储或空间已满，请先导出备份')}}
+function clean(d){
+  if(!d||typeof d!=='object'||!Array.isArray(d.videos))throw Error('bad');
+  const n=(x,f=0)=>Number.isFinite(+x)?+x:f, s=x=>typeof x==='string'?x:'';
+  const out=blank();
+  out.videos=d.videos.filter(v=>v&&/^[\w-]{11}$/.test(v.id)&&Array.isArray(v.segs)&&v.segs.length).map(v=>({
+    id:v.id,title:s(v.title)||'未命名视频',dur:n(v.dur,1),pos:n(v.pos),sec:n(v.sec),addedAt:n(v.addedAt),lastAt:n(v.lastAt),
+    summitAt:n(v.summitAt),revisitSec:n(v.revisitSec),
+    segs:v.segs.map(g=>({start:n(g.start),end:n(g.end),title:s(g.title),done:n(g.done),got:s(g.got)})),
+    notes:(Array.isArray(v.notes)?v.notes:[]).map(x=>({t:n(x.t),text:s(x.text),at:n(x.at)}))}));
+  out.lists=(Array.isArray(d.lists)?d.lists:[]).filter(l=>l&&LID.test(l.id)&&Array.isArray(l.items)).map(l=>({id:l.id,title:s(l.title)||'未命名课程',min:n(l.min,12)||12,
+    addedAt:n(l.addedAt),lastAt:n(l.lastAt),skip:(Array.isArray(l.skip)?l.skip:[]).filter(x=>VID.test(x)),items:l.items.filter(x=>x&&VID.test(x.id)).map(x=>({id:x.id,title:s(x.title)}))}));
+  if(d.days&&typeof d.days==='object')for(const k in d.days)if(/^\d{4}-\d\d-\d\d$/.test(k))out.days[k]=n(d.days[k]);
+  out.rate=n(d.rate,1);out.notesOpen=d.notesOpen!==false;out.lastBackup=n(d.lastBackup);
+  return out;
+}
+const listOf=id=>S.lists.find(l=>l.items.some(x=>x.id===id));
+const topped=id=>{const v=find(id);return!!(v&&v.summitAt)};
+const lesson=(l,i)=>(find(l.items[i].id)||{}).title||l.items[i].title||'第 '+(i+1)+' 课';
+function nextIn(l,id){const at=l.items.findIndex(x=>x.id===id),n=l.items.length;for(let k=1;k<=n;k++){const i=(at+k)%n;if(l.items[i].id!==id&&!topped(l.items[i].id))return i}return-1}
+const openItem=x=>{const v=find(x.id);if(v)openVideo(v);else location.hash='#/start/'+x.id};
+const find=id=>S.videos.find(v=>v.id===id);
+const lit=v=>v.segs.filter(g=>g.done).length;
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+/* ---------- 工具 ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function h(tag,p,...kids){
+  const e=document.createElement(tag);
+  for(const k in p||{}){const v=p[k];if(v==null||v===false)continue;
+    if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(k==='html')e.innerHTML=v; else if(k==='value')e.value=v;
+    else e.setAttribute(k,v===true?'':v)}
+  e.append(...kids.flat(Infinity).filter(x=>x!=null&&x!==false));return e;
+}
+function clock(s){s=Math.max(0,Math.floor(s));const a=Math.floor(s/3600),b=Math.floor(s%3600/60),c=s%60,p=x=>String(x).padStart(2,'0');return a?a+':'+p(b)+':'+p(c):p(b)+':'+p(c)}
+function span(s){const m=Math.round(s/60);return m<60?m+' 分钟':Math.floor(m/60)+' 小时'+(m%60?' '+m%60+' 分':'')}
+function secs(t){const a=t.trim().replace(/：/g,':').split(':');if(a.length<2||a.length>3||a.some(x=>!/^\d+$/.test(x)))return NaN;return a.reduce((x,y)=>x*60+ +y,0)}
+const date=t=>{const d=new Date(t);return d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日'};
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4200)}
+function rng(str){let a=7;for(const c of str)a=Math.imul(a^c.charCodeAt(0),16777619)>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function download(name,text,type){const a=h('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function videoId(raw){
+  const s=raw.trim();if(/^[\w-]{11}$/.test(s))return s;
+  let u;try{u=new URL(/^https?:/i.test(s)?s:'https://'+s)}catch(e){return null}
+  const host=u.hostname.replace(/^(www|m|music)\./,'');let id=null;
+  if(host==='youtu.be')id=u.pathname.slice(1).split('/')[0];
+  else if(host==='youtube.com'||host==='youtube-nocookie.com')id=u.searchParams.get('v')||(u.pathname.match(/^\/(?:embed|live|shorts|v)\/([^/]+)/)||[])[1];
+  return id&&/^[\w-]{11}$/.test(id)?id:null;
+}
+function listId(raw){
+  const s=raw.trim();if(/^(PL|UU|OLAK5uy_)[\w-]{10,}$/.test(s))return s;
+  try{const u=new URL(/^https?:/i.test(s)?s:'https://'+s);if(!/(^|\.)(youtube\.com|youtu\.be)$/.test(u.hostname))return null;const l=u.searchParams.get('list');return l&&/^[\w-]{2,80}$/.test(l)?l:null}catch(e){return null}
+}
+
+/* ---------- YouTube 播放器 ---------- */
+let api;
+function ytReady(){
+  return api||(api=new Promise((ok,no)=>{
+    if(window.YT&&YT.Player)return ok();
+    window.onYouTubeIframeAPIReady=ok;
+    const s=h('script',{src:'https://www.youtube.com/iframe_api'});
+    s.onerror=()=>{api=null;s.remove();no()};document.head.append(s);
+  }));
+}
+const ERR={2:'这个视频链接无效。',5:'播放器出错了，刷新页面再试。',100:'这个视频不存在，或者被设为私享。',101:'视频作者不允许在 YouTube 以外播放。',150:'视频作者不允许在 YouTube 以外播放。',153:'YouTube 无法识别来源。请从网页地址打开，不要直接双击 index.html；如果装了隐藏来源的隐私插件，请对本页关闭。'};
+let player=null,timer=null,leave=null;
+async function mount(box,id,start,on){
+  const token=box;
+  try{await ytReady()}catch(e){on.fail('连不上 YouTube，请检查网络后刷新页面。');return}
+  if(!token.isConnected)return;
+  const slot=h('div');box.replaceChildren(slot);
+  const p=new YT.Player(slot,{width:'100%',height:'100%',...(on.list?{}:{videoId:id}),
+    playerVars:{...(on.list?{listType:'playlist',list:id}:{}),rel:0,playsinline:1,iv_load_policy:3,start:Math.floor(start||0),origin:location.origin},
+    events:{onReady:()=>{if(player===p)on.ready(p)},onStateChange:e=>on.state&&player===p&&on.state(e.data),
+      onError:e=>on.fail(ERR[e.data]||'视频播放失败（代码 '+e.data+'）。')}});
+  player=p;
+}
+function teardown(){
+  if(leave){const f=leave;leave=null;f()}
+  clearInterval(timer);timer=null;
+  if(player){try{player.destroy()}catch(e){}player=null}
+}
+
+/* ---------- 画山 ---------- */
+function peak(id,w,hh){
+  const r=rng(id),pk=w*(.42+r()*.16),pts=[[0,0]];
+  for(let i=1;i<5;i++){const f=i/5;pts.push([pk*(f+(r()-.5)*.07),hh*(f*f*.45+f*.5+(r()-.5)*.07)])}
+  pts.push([pk,hh]);
+  for(let i=4;i>0;i--){const f=i/5;pts.push([w-(w-pk)*(f+(r()-.5)*.07),hh*(f*f*.45+f*.5+(r()-.5)*.07)])}
+  pts.push([w,0]);return{pts,pk};
+}
+function mountain(v,x,base,scale,i){
+  const hh=(46+Math.min(150,Math.sqrt(v.dur/60)*12.5))*scale,w=hh*1.55,m=peak(v.id,w,hh);
+  const d='M'+m.pts.map(p=>(x+p[0]).toFixed(1)+' '+(base-p[1]).toFixed(1)).join('L')+'Z';
+  const f=lit(v)/v.segs.length,c='c'+i+v.id,fill=['--pine','--pine2','--pine3'][i%3],top=base-hh,px=x+m.pk;
+  let s=`<clipPath id="${c}"><path d="${d}"/></clipPath><path d="${d}" fill="var(--ghost)"/>
+  <rect clip-path="url(#${c})" x="${x}" y="${base-hh*f}" width="${w}" height="${hh*f}" fill="var(${fill})"/>`;
+  if(v.summitAt){const a=hh*.24;
+    s+=`<path clip-path="url(#${c})" d="M${x} ${top-4}H${x+w}V${top+a*.7}L${px+a*.7} ${top+a}L${px+a*.25} ${top+a*.66}L${px-a*.2} ${top+a*1.12}L${px-a*.65} ${top+a*.7}L${x} ${top+a}Z" fill="var(--cap)"/>
+    <g class="flag"><path d="M${px} ${top+2}V${top-24}" stroke="var(--ink)" stroke-width="1.5"/><path d="M${px} ${top-24}l17 6-17 6z" fill="var(--glow)"/></g>`}
+  s+=`<path class="edge" d="${d}" fill="none" stroke="var(--mist)" stroke-width="1.5"/>`;
+  return{s,w,hh};
+}
+function rangeEl(vs=[...S.videos].sort((a,b)=>a.addedAt-b.addedAt),focus){
+  const H=250,base=250;
+  const box=h('div',{class:'range'});
+  if(!vs.length){
+    box.innerHTML=`<svg viewBox="0 0 1000 200" width="100%" role="img" aria-label="还没有山"><path d="M120 200L230 120L270 140L380 50L450 110L490 95L620 200M520 118L640 60L700 100L735 85L880 200" fill="none" stroke="var(--pine3)" stroke-width="2" stroke-dasharray="6 7"/></svg>`;return box}
+  let x=20,back='';const g=[];
+  vs.forEach((v,i)=>{const m=mountain(v,x,base,1,i);
+    g.push({hh:m.hh,s:`<g class="mt" tabindex="0" role="link" data-id="${v.id}" aria-label="${esc(v.title)}，${lit(v)}/${v.segs.length} 个营地"><title>${esc(v.title)}（${span(v.dur)}）</title>${m.s}</g>`});x+=m.w*.66;back=m.w*.34});
+  const W=Math.ceil(x+back+20);
+  g.sort((a,b)=>b.hh-a.hh);
+  box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="我的山脉">${g.map(o=>o.s).join('')}</svg>`;
+  const go=e=>{const t=e.target.closest('.mt');if(t)openItem(t.dataset)};
+  box.addEventListener('click',go);box.addEventListener('keydown',e=>{if(e.key==='Enter')go(e)});
+  requestAnimationFrame(()=>{const f=focus&&box.querySelector('[data-id="'+focus+'"]');box.scrollLeft=f?f.getBoundingClientRect().left-box.getBoundingClientRect().left-box.clientWidth*.4:box.scrollWidth});
+  return box;
+}
+const openVideo=v=>location.hash=(v.summitAt?'#/harvest/':'#/study/')+v.id;
+
+/* ---------- 书架 ---------- */
+function home(app){
+  const err=h('p',{class:'err',role:'alert'}),inp=h('input',{placeholder:'粘贴 YouTube 视频或播放列表链接','aria-label':'YouTube 视频或播放列表链接',autocomplete:'off',oninput:()=>{err.textContent='';pick.hidden=true}});
+  const pick=h('div',{class:'notice row',hidden:true,style:'max-width:680px'});
+  const one=id=>{const v=find(id);if(v)openVideo(v);else location.hash='#/plan/'+id},many=l=>location.hash=(S.lists.some(x=>x.id===l)?'#/list/':'#/import/')+l;
+  const loose=S.videos.filter(v=>!listOf(v.id));
+  const form=h('form',{class:'add',onsubmit:e=>{e.preventDefault();const id=videoId(inp.value),l=listId(inp.value),good=l&&LID.test(l)&&!/^RD/.test(l);
+    if(good&&id){pick.replaceChildren(h('span',{class:'grow'},'这个视频在一个播放列表里。'),h('button',{type:'button',class:'main',onclick:()=>many(l)},'添加整个列表'),h('button',{type:'button',onclick:()=>one(id)},'只加这个视频'));pick.hidden=false;return}
+    if(good)return many(l);if(id)return one(id);
+    err.textContent=l?'这是 YouTube 自动生成或只有你能看的列表（比如“合辑”“稍后观看”），读不到。请先把视频存进自己建的播放列表。':'没认出这个链接，请粘贴 YouTube 视频或播放列表的完整地址。'}},inp,h('button',{class:'main'},'排路线'));
+  const month=dayKey().slice(0,7),days=Object.keys(S.days).filter(k=>k.startsWith(month)&&S.days[k]>=60).length;
+  app.append(h('div',{class:'wrap'},
+    h('h1',{style:'margin-top:20px'},S.videos.length?'今天爬哪一座？':'把长视频，走成一座山'),
+    form,err,pick,rangeEl(),
+    S.videos.length&&(!S.lastBackup||Date.now()-S.lastBackup>14*864e5)&&S.videos.some(v=>lit(v)>2)?h('div',{class:'notice row'},h('span',{class:'grow'},'记录只存在这个浏览器里，最近还没有备份。'),h('button',{onclick:exportAll},'导出备份')):null,
+    S.lists.length?[h('div',{class:'head',style:'margin-top:20px'},h('h2',{},'课程'),h('span',{class:'soft small'},days?'本月登山 '+days+' 天':'本月还没出发')),
+      h('ul',{class:'list'},[...S.lists].sort((a,b)=>b.lastAt-a.lastAt).map(l=>{const k=l.items.filter(x=>topped(x.id)).length;return h('li',{class:'vrow'},h('div',{class:'grow'},h('div',{class:'name'},l.title),h('div',{class:'soft small num'},'登顶 '+k+' / '+l.items.length+' 课')),h('button',{onclick:()=>location.hash='#/list/'+l.id},'打开课程'))}))]:null,
+    loose.length?h('div',{class:'head',style:'margin-top:'+(S.lists.length?36:20)+'px'},h('h2',{},S.lists.length?'单个视频':'书架'),S.lists.length?null:h('span',{class:'soft small'},days?'本月登山 '+days+' 天':'本月还没出发')):S.lists.length?null:h('p',{class:'soft'},'贴上第一个视频，这里会长出第一座山。视频越长，山越高。也可以贴播放列表，把整门课一次加进来。'),
+    h('ul',{class:'list'},loose.sort((a,b)=>b.lastAt-a.lastAt).map(v=>h('li',{class:'vrow'},
+      h('div',{class:'grow'},h('div',{class:'name'},v.title),h('div',{class:'soft small num'},
+        span(v.dur)+'，'+(v.summitAt?date(v.summitAt)+'登顶':'已点亮 '+lit(v)+' / '+v.segs.length+' 个营地'))),
+      h('button',{class:'plain',onclick:()=>{if(confirm('删除《'+v.title+'》？它的营地、收获和笔记会一起删除，不能恢复。')){S.videos=S.videos.filter(x=>x!==v);save();render()}}},'删除'),
+      h('button',{onclick:()=>openVideo(v)},v.summitAt?'看收获':v.pos>5?'继续爬':'出发'))))));
+}
+
+/* ---------- 排路线 ---------- */
+function even(dur,min){const n=Math.max(1,Math.round(dur/60/min));return Array.from({length:n},(_,i)=>({start:Math.round(dur*i/n),title:''}))}
+function chapters(text,dur){
+  const out=[];
+  for(const line of text.split('\n')){const m=line.match(/(?:\d{1,2}[:：])?\d{1,3}[:：]\d{2}/);if(!m)continue;
+    const t=secs(m[0]);if(t<dur-3&&!out.some(o=>o.start===t))out.push({start:t,title:line.replace(m[0],'').replace(/^[\s\-–—:：|.()（）\[\]【】]+|[\s\-–—|()（）\[\]【】]+$/g,'')})}
+  out.sort((a,b)=>a.start-b.start);
+  if(out.length&&out[0].start>0){if(out[0].start<20)out[0].start=0;else out.unshift({start:0,title:'开场'})}
+  return out;
+}
+function plan(app,id){
+  const old=find(id);let dur=old?old.dur:0,list=old?old.segs.map(g=>({start:g.start,title:g.title})):[],mode=old?0:12;
+  const box=h('div',{class:'vid'}),msg=h('p',{class:'soft small',role:'status',style:'margin-top:8px'},'正在读取视频时长…');
+  const title=h('input',{value:old?old.title:''}),ul=h('ul',{class:'list segs'}),count=h('span',{class:'soft small'}),err=h('p',{class:'err',role:'alert'});
+  const chips=h('div',{class:'row'}),paste=h('textarea',{rows:4,placeholder:'0:00 介绍\n8:30 第一部分\n21:15 第二部分'});
+  const useCh=h('button',{onclick:()=>{const c=dur?chapters(paste.value,dur):[];if(c.length<2){err.textContent=dur?'没有找到时间，请每行写一个，比如 8:30 第一部分。':'还没读到视频时长，请稍等。';return}err.textContent='';list=c;mode=0;draw()}},'按这些章节分段');
+  const at=h('input',{class:'t',style:'width:110px',placeholder:'如 12:30','aria-label':'新分段点的时间'});
+  const addAt=h('form',{class:'row',style:'margin-top:12px',onsubmit:e=>{e.preventDefault();const t=secs(at.value);if(!(t>0&&t<dur-3)||list.some(g=>g.start===t)){err.textContent='请填视频时长以内的时间，比如 12:30。';return}err.textContent='';list.push({start:t,title:''});list.sort((a,b)=>a.start-b.start);mode=0;at.value='';draw()}},at,h('button',{},'加一个分段点'));
+  const go=h('button',{class:'main',onclick:()=>{
+    if(!dur){err.textContent='还没读到视频时长，请稍等，或者先点一下播放。';return}
+    const segs=list.map((g,i)=>{const end=i+1<list.length?list[i+1].start:dur,o=old&&old.segs.find(x=>x.start===g.start&&Math.abs(x.end-end)<2);return{start:g.start,end,title:g.title.trim(),done:o?o.done:0,got:o?o.got:''}});
+    if(old){const lost=old.segs.filter(x=>x.done&&!segs.some(s=>s.done&&s.start===x.start));
+      if(lost.length&&!confirm('有 '+lost.length+' 个已点亮的营地被改动，它们需要重新点亮。写过的收获会转存到笔记里。继续吗？'))return;
+      lost.forEach(x=>x.got&&old.notes.push({t:x.start,text:'收获：'+x.got,at:Date.now()}));
+      old.segs=segs;old.title=title.value.trim()||old.title;old.summitAt=segs.every(s=>s.done)?old.summitAt||Date.now():0}
+    else S.videos.push({id,title:title.value.trim()||'未命名视频',dur,pos:0,sec:0,addedAt:Date.now(),lastAt:Date.now(),summitAt:0,revisitSec:0,segs,notes:[]});
+    save();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});location.hash='#/study/'+id}},old?'保存，继续爬':'出发');
+  function draw(){
+    chips.replaceChildren(...[8,12,15,20].map(m=>h('button',{type:'button','aria-pressed':String(mode===m),onclick:()=>{if(!dur)return;mode=m;list=even(dur,m);draw()}},'约 '+m+' 分钟')));
+    count.textContent=dur?list.length+' 个营地，全程 '+span(dur):'';
+    ul.replaceChildren(...list.map((g,i)=>h('li',{},
+      i?h('input',{class:'t num',value:clock(g.start),'aria-label':'第 '+(i+1)+' 段开始时间',onchange:e=>{const t=secs(e.target.value),lo=list[i-1].start,hi=i+1<list.length?list[i+1].start:dur;
+        if(!(t>lo&&t<hi)){e.target.value=clock(g.start);err.textContent='开始时间要在前后两段之间。';return}err.textContent='';g.start=t;mode=0;draw()}}):h('input',{class:'t num',value:'00:00',disabled:true,'aria-label':'第 1 段开始时间'}),
+      h('input',{class:'n',value:g.title,placeholder:'营地 '+(i+1)+(i===list.length-1?'（山顶）':''),'aria-label':'第 '+(i+1)+' 段名称',oninput:e=>g.title=e.target.value}),
+      i?h('button',{class:'plain small',title:'去掉这个分段点',onclick:()=>{list.splice(i,1);mode=0;draw()}},'并入上段'):null)));
+  }
+  draw();
+  app.append(h('div',{class:'wrap'},h('h1',{style:'margin-top:20px'},old?'调整路线':'排一条路线'),h('div',{class:'plan'},
+    h('div',{},box,msg,h('label',{class:'field'},h('span',{},'视频标题'),title),h('div',{class:'row',style:'margin-top:22px'},go,h('button',{class:'plain',onclick:()=>location.hash=old?'#/study/'+id:'#/'},'取消')),err),
+    h('div',{},h('div',{class:'head',style:'margin:0 0 10px'},h('h2',{},'每段多长'),count),chips,ul,addAt,
+      h('details',{style:'margin-top:22px'},h('summary',{},'视频简介里有章节时间？'),h('p',{class:'soft small',style:'margin:8px 0'},'把简介里的时间列表复制过来，就按作者的章节分段。'),paste,h('div',{style:'margin-top:8px'},useCh))))));
+  const read=()=>{if(!player||!player.getDuration)return;const d=Math.floor(player.getDuration()||0),t=(player.getVideoData&&player.getVideoData()||{}).title;
+    if(t&&!title.value)title.value=t;
+    if(d&&!dur){dur=d;list=even(d,mode||12);draw()}
+    if(dur){msg.textContent='片长 '+clock(dur);if(title.value){clearInterval(timer);timer=null}}};
+  mount(box,id,0,{ready:()=>{read();timer=setInterval(read,500);setTimeout(()=>{if(!dur)msg.textContent='还没读到时长，点一下播放再暂停就可以。'},4000)},state:read,
+    fail:m=>{msg.className='err';msg.textContent=m}});
+}
+
+/* ---------- 播放列表 ---------- */
+async function oembed(url){const q=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(url));return q.ok?((await q.json()).title||''):null}
+/* 返回 false 表示标题接口连不上 */
+async function titles(items,alive,done){
+  const todo=items.filter(x=>!x.title);let i=0,up=true;
+  await Promise.all(Array.from({length:6},async()=>{while(up&&alive()&&i<todo.length){const x=todo[i++];
+    try{const t=await oembed('https://www.youtube.com/watch?v='+x.id);if(t)x.title=t;else x.bad=true;if(alive())done(x)}catch(e){up=false}}}));
+  return up;
+}
+function importList(app,id){
+  const old=S.lists.find(l=>l.id===id);let items=[],min=old?old.min:12;
+  const box=h('div',{class:'vid'}),msg=h('p',{class:'soft small',role:'status',style:'margin-top:8px'},'正在读取播放列表…'),err=h('p',{class:'err',role:'alert'});
+  const title=h('input',{value:old?old.title:'',placeholder:'给这门课起个名字'}),ul=h('ul',{class:'list pickl'}),count=h('span',{class:'soft small num'}),chips=h('div',{class:'row'});
+  const alive=()=>box.isConnected,rows=new Map();
+  const tally=()=>count.textContent=items.length?'选了 '+items.filter(x=>x.on).length+' / '+items.length+' 课':'';
+  const say=x=>{const e=rows.get(x);if(e)e.textContent=x.title||(x.bad?'这个视频可能播不了':'正在读取标题…')};
+  const all=h('button',{class:'plain small',hidden:true,onclick:()=>{const on=!items.every(x=>x.on);items.forEach(x=>x.on=on);draw()}},'全选 / 全不选');
+  function draw(){tally();all.hidden=!items.length;ul.replaceChildren(...items.map((x,i)=>{const e=h('span',{class:'name grow'});rows.set(x,e);say(x);
+    return h('li',{},h('label',{},h('input',{type:'checkbox',checked:x.on,onchange:c=>{x.on=c.target.checked;tally()}}),h('span',{class:'soft small num idx'},i+1),e))}))}
+  function pace(){chips.replaceChildren(...[8,12,15,20].map(m=>h('button',{'aria-pressed':String(min===m),onclick:()=>{min=m;pace()}},'约 '+m+' 分钟')))}
+  pace();
+  const go=h('button',{class:'main',onclick:()=>{const on=items.filter(x=>x.on);if(!on.length){err.textContent=items.length?'至少选一课。':'还没读到播放列表，请稍等。';return}
+    const next=on.map(x=>({id:x.id,title:x.title||''}));
+    if(old)old.items.forEach(x=>{if(find(x.id)&&!items.some(y=>y.id===x.id))next.push(x)});
+    const rec={id,title:title.value.trim()||'课程 '+(S.lists.length+1),min,addedAt:old?old.addedAt:Date.now(),lastAt:Date.now(),skip:items.filter(x=>!x.on).map(x=>x.id),items:next};
+    if(old)S.lists[S.lists.indexOf(old)]=rec;else S.lists.push(rec);
+    save();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});location.hash='#/list/'+id}},old?'更新课程':'加入书架');
+  app.append(h('div',{class:'wrap'},h('h1',{style:'margin-top:20px'},old?'更新课程':'添加一门课'),h('div',{class:'plan'},
+    h('div',{},box,msg,h('label',{class:'field'},h('span',{},'课程名称'),title),h('div',{class:'field'},h('span',{},'每段多长（开始学每一课时自动分段）'),chips),
+      h('div',{class:'row',style:'margin-top:22px'},go,h('button',{class:'plain',onclick:()=>location.hash=old?'#/list/'+id:'#/'},'取消')),err),
+    h('div',{},h('div',{class:'row',style:'margin-bottom:10px'},h('h2',{class:'grow'},'选要学的课'),count,all),ul))));
+  if(!old)oembed('https://www.youtube.com/playlist?list='+id).then(t=>{if(t&&!title.value)title.value=t}).catch(()=>{});
+  const bad=m=>{if(items.length)return;clearInterval(timer);timer=null;msg.className='err';msg.textContent=m};
+  const no='读不到这个播放列表。请确认它是“公开”或“不公开列出”，私享列表无法读取。';
+  let n=0;
+  const poll=async()=>{
+    if(items.length||!player||!player.getPlaylist)return;
+    const ids=[...new Set((player.getPlaylist()||[]).filter(x=>VID.test(x)))];
+    if(!ids.length){if(++n>30)bad(no);return}
+    clearInterval(timer);timer=null;
+    items=ids.map(x=>{const o=old&&old.items.find(y=>y.id===x);return{id:x,title:(find(x)||o||{}).title||'',on:!(old&&old.skip.includes(x))}});
+    msg.className='soft small';msg.textContent='读到 '+items.length+' 个视频'+(items.length>=200?'。列表很长时，YouTube 可能只给出前面一部分':'');draw();
+    if(await titles(items,alive,say))return;
+    /* 标题接口连不上时，用播放器逐个读取 */
+    const p=player;for(const x of items){if(x.title||!alive()||player!==p)continue;
+      try{p.cueVideoById(x.id)}catch(e){break}
+      for(let k=0;k<20&&alive();k++){await new Promise(z=>setTimeout(z,200));const d=p.getVideoData&&p.getVideoData()||{};if(d.video_id===x.id&&d.title){x.title=d.title;break}}
+      if(!x.title)x.bad=true;if(alive())say(x)}
+  };
+  mount(box,id,0,{list:true,ready:()=>{timer=setInterval(poll,400);poll()},fail:m=>{if(/网络|来源/.test(m))bad(m)}});
+}
+function course(app,id){
+  const l=S.lists.find(x=>x.id===id);if(!l)return location.replace('#/');
+  const k=l.items.filter(x=>topped(x.id)).length,going=l.items.map(x=>find(x.id)).filter(v=>v&&!v.summitAt).sort((a,b)=>b.lastAt-a.lastAt)[0];
+  const cur=going?l.items.findIndex(x=>x.id===going.id):l.items.findIndex(x=>!topped(x.id));
+  const names=l.items.map((x,i)=>h('div',{class:'name'},lesson(l,i)));
+  const vs=l.items.map((x,i)=>find(x.id)||{id:x.id,title:lesson(l,i),dur:600,segs:[{done:0}],ghost:true});
+  app.append(h('div',{class:'wrap'},h('h1',{style:'margin-top:20px'},l.title),h('p',{class:'soft num',style:'margin-top:4px'},k===l.items.length?'全部 '+k+' 课都登顶了':'登顶 '+k+' / '+l.items.length+' 课'),
+    h('div',{class:'row',style:'margin-top:18px'},cur>=0?h('button',{class:'main',onclick:()=>openItem(l.items[cur])},(going?'继续第 ':'开始第 ')+(cur+1)+' 课'):null,
+      h('button',{onclick:()=>location.hash='#/import/'+id},'更新列表'),
+      h('button',{class:'plain',onclick:()=>{if(confirm('从书架移除课程《'+l.title+'》？已经开始学的视频和笔记会留在书架里。')){S.lists=S.lists.filter(x=>x!==l);save();location.hash='#/'}}},'移除课程')),
+    rangeEl(vs,cur>=0?l.items[cur].id:null),
+    h('ul',{class:'list'},l.items.map((x,i)=>{const v=find(x.id);return h('li',{},h('span',{class:'soft num idx'},i+1),h('div',{class:'grow'},names[i],
+      v?h('div',{class:'soft small num'},span(v.dur)+'，'+(v.summitAt?date(v.summitAt)+'登顶':'已点亮 '+lit(v)+' / '+v.segs.length+' 个营地')):null),
+      h('button',{onclick:()=>openItem(x)},v?v.summitAt?'看收获':'继续爬':'出发'))}))));
+  titles(l.items.filter(x=>!find(x.id)),()=>app.contains(names[0]),x=>{const i=l.items.indexOf(x);delete x.bad;names[i].textContent=lesson(l,i);save()});
+}
+function start(app,id){
+  if(find(id))return location.replace('#/study/'+id);
+  const l=listOf(id);if(!l)return location.replace('#/plan/'+id);
+  const i=l.items.findIndex(x=>x.id===id),nx=nextIn(l,id),box=h('div',{class:'vid'}),msg=h('p',{class:'soft',role:'status'},'正在铺路，马上出发…'),more=h('div',{class:'row',style:'margin-top:14px'});
+  app.append(h('div',{class:'wrap',style:'max-width:760px'},h('h1',{style:'margin:20px 0'},lesson(l,i)),box,h('div',{style:'margin-top:14px'},msg,more)));
+  let gone=false,t0=Date.now();
+  const read=()=>{if(gone||!player||!player.getDuration)return;const dur=Math.floor(player.getDuration()||0),t=(player.getVideoData&&player.getVideoData()||{}).title;
+    if(!dur){if(Date.now()-t0>4000)msg.textContent='还没读到视频时长，点一下播放就会开始。';return}
+    if(!t&&!l.items[i].title&&Date.now()-t0<3000)return;
+    gone=true;if(t)l.items[i].title=t;
+    S.videos.push({id,title:l.items[i].title||lesson(l,i),dur,pos:0,sec:0,addedAt:Date.now(),lastAt:Date.now(),summitAt:0,revisitSec:0,notes:[],
+      segs:even(dur,l.min).map((g,k,a)=>({start:g.start,end:k+1<a.length?a[k+1].start:dur,title:'',done:0,got:''}))});
+    save();location.replace('#/study/'+id)};
+  mount(box,id,0,{ready:()=>{t0=Date.now();read();timer=setInterval(read,300)},state:read,fail:m=>{gone=true;msg.className='err';msg.textContent=m;
+    more.replaceChildren(nx>=0?h('button',{class:'main',onclick:()=>openItem(l.items[nx])},'跳到第 '+(nx+1)+' 课'):'',h('button',{onclick:()=>location.hash='#/list/'+l.id},'回课程'))}});
+}
+
+/* ---------- 学习 ---------- */
+function study(app,id){
+  const v=find(id);if(!v)return location.replace('#/');
+  const li=listOf(id),nx=li?nextIn(li,id):-1;if(li)li.lastAt=Date.now();
+  let t=v.pos>=v.dur-3?0:v.pos,cur=segAt(t),last=null,playing=false,ready=false,atCamp=false,wall=Date.now(),dirty=0,stamp=null;
+  function segAt(x){let i=v.segs.findIndex(g=>x<g.end);return i<0?v.segs.length-1:i}
+  const label=i=>v.segs[i].title||(i===v.segs.length-1?'山顶':'营地 '+(i+1));
+  const box=h('div',{class:'vid'}),camp=h('section',{class:'camp',hidden:true,'aria-live':'polite'}),fail=h('div',{class:'notice',role:'alert',hidden:true});
+  const left=h('span',{class:'soft small num'}),name=h('span'),stat=h('span',{class:'soft'});
+  const trail=h('div',{class:'trail'}),nl=h('ul',{class:'nlist'});
+  const inp=h('input',{class:'grow',placeholder:'随手记一句，回车保存','aria-label':'笔记',onfocus:()=>{if(!inp.value)stamp=t},oninput:()=>{if(stamp==null)stamp=t},onkeydown:e=>{if(e.key==='Escape')inp.blur()}});
+  const nform=h('form',{class:'row',onsubmit:e=>{e.preventDefault();const s=inp.value.trim();if(!s)return;v.notes.push({t:Math.floor(stamp==null?t:stamp),text:s,at:Date.now()});v.notes.sort((a,b)=>a.t-b.t);inp.value='';stamp=null;save();notes();inp.blur()}},inp);
+  const side=h('aside',{class:'side'},h('div',{class:'row',style:'justify-content:space-between'},h('h2',{},'笔记'),h('button',{class:'plain small',onclick:()=>panel(false)},'收起')),nl,nform);
+  const stage=h('div',{class:'stage'},h('div',{},box,camp),side);
+  const playB=h('button',{class:'main',onclick:toggle},'播放');
+  const openB=h('button',{onclick:()=>panel(true)},'展开笔记');
+  const rate=h('select',{'aria-label':'倍速',onchange:()=>{S.rate=+rate.value;save();if(ready)player.setPlaybackRate(S.rate)}},[.75,1,1.25,1.5,1.75,2].map(r=>h('option',{value:r},r+' 倍速')));
+  rate.value=String(S.rate);
+  function panel(on){S.notesOpen=on;save();side.hidden=!on;openB.hidden=on;stage.classList.toggle('solo',!on)}
+  let want=false;
+  function toggle(){if(atCamp)return;if(!ready){want=!want;playB.textContent=want?'加载中…':'播放';return}playing?player.pauseVideo():player.playVideo()}
+  function seek(x,play){x=Math.max(0,Math.min(v.dur-2,x));if(!ready)return;closeCamp();t=x;last=null;player.seekTo(x,true);if(play)player.playVideo();const i=segAt(x);if(i!==cur){cur=i}drawTrail();paint()}
+  function note(){panel(true);stamp=t;inp.focus()}
+  function notes(){nl.replaceChildren(...(v.notes.length?v.notes.map(n=>h('li',{},h('button',{class:'ts',title:'跳回这里',onclick:()=>seek(n.t,true)},clock(n.t)),h('p',{},n.text),h('button',{class:'x','aria-label':'删除笔记：'+n.text,onclick:()=>{v.notes.splice(v.notes.indexOf(n),1);save();notes()}},'×'))):[h('li',{class:'soft small'},'按 N 随时记一句，会带上当前时间。')]))}
+  /* 路线 */
+  let hiker,W=0;const HH=112,phase=rng(v.id)()*6;
+  const X=x=>22+(W-60)*x/v.dur,Y=x=>{const p=x/v.dur;return HH-20-(HH-50)*(p+.13*Math.sin(p*11+phase)*Math.sin(p*Math.PI))};
+  function drawTrail(){
+    W=trail.clientWidth||900;const R=Math.max(3.5,Math.min(8,(W-60)/v.segs.length/3.2));let s='';
+    v.segs.forEach((g,i)=>{const n=14;let d='';for(let k=0;k<=n;k++){const x=g.start+(g.end-g.start)*k/n;d+=(k?'L':'M')+X(x).toFixed(1)+' '+Y(x).toFixed(1)}
+      const c=g.done?'--pine':i===cur?'--glow':'--pine3',ex=X(g.end),ey=Y(g.end),top=i===v.segs.length-1;
+      s+=`<g class="leg" tabindex="0" role="button" data-i="${i}" aria-label="第 ${i+1} 段，${esc(label(i))}，${g.done?'已点亮':'未点亮'}"><title>${esc(label(i))}（${clock(g.start)}）${g.done?'，已点亮':''}</title>
+      <path d="${d}" fill="none" stroke="transparent" stroke-width="26"/><path d="${d}" fill="none" stroke="var(${c})" stroke-width="${i===cur?4:3}" stroke-linecap="round" ${g.done||i===cur?'':'stroke-dasharray="2 8"'}/>
+      ${top?`<path d="M${ex} ${ey}V${ey-26}" stroke="var(--ink)" stroke-width="1.5"/><path d="M${ex} ${ey-26}l16 6-16 6z" fill="var(${g.done?'--glow':'--ghost'})" stroke="var(--ink)" stroke-width=".8"/>`:''}
+      <circle cx="${ex}" cy="${ey}" r="${R}" fill="var(${g.done?'--pine':'--mist'})" stroke="var(${c})" stroke-width="2"/></g>`});
+    trail.innerHTML=`<svg height="${HH}" viewBox="0 0 ${W} ${HH}" role="group" aria-label="登山路线">${s}<circle id="hiker" r="7" fill="var(--glow)" stroke="var(--snow)" stroke-width="2.5" pointer-events="none"/></svg>`;
+    hiker=trail.querySelector('#hiker');
+  }
+  trail.addEventListener('click',e=>{const g=e.target.closest('.leg');if(g)seek(v.segs[+g.dataset.i].start,true)});
+  trail.addEventListener('keydown',e=>{const g=e.target.closest('.leg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();seek(v.segs[+g.dataset.i].start,true)}});
+  function paint(){
+    if(hiker){hiker.setAttribute('cx',X(t));hiker.setAttribute('cy',Y(t))}
+    left.textContent='本段还剩 '+clock(v.segs[cur].end-t);
+    name.textContent='第 '+(cur+1)+' 段：'+label(cur);stat.textContent='已点亮 '+lit(v)+' / '+v.segs.length;
+  }
+  /* 营地 */
+  function closeCamp(){if(!atCamp)return;atCamp=false;camp.hidden=true;box.hidden=false}
+  function openCamp(i){
+    atCamp=true;player.pauseVideo();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+    const top=i===v.segs.length-1,ta=h('textarea',{rows:3,'aria-label':'这一段的收获',placeholder:'比如：原来……是因为……',oninput:()=>er.textContent=''}),er=h('p',{class:'err',role:'alert'});ta.value=v.segs[i].got;
+    const next=()=>{if(top){v.pos=v.segs[segNext()].start;save();location.hash='#/harvest/'+v.id}else seek(v.segs[i+1].start+.1,true)};
+    const segNext=()=>Math.max(0,v.segs.findIndex(g=>!g.done));
+    camp.replaceChildren(h('h1',{},top?'到山顶了':'到'+(v.segs[i].title?'营地 '+(i+1):label(i))+' 了'),
+      h('p',{class:'soft'},'歇一下。用一句话写下这段学到的，营地就会点亮。'),ta,er,
+      h('div',{class:'row'},h('button',{class:'main',onclick:()=>{const s=ta.value.trim();if(s.length<4){er.textContent='再多写几个字，让以后的你看得懂。';ta.focus();return}
+        v.segs[i].got=s;v.segs[i].done=v.segs[i].done||Date.now();if(!v.summitAt&&v.segs.every(g=>g.done))v.summitAt=Date.now();save();next()}},top?'点亮山顶':'点亮，继续爬'),
+        h('button',{onclick:()=>seek(v.segs[i].start,true)},'重听本段'),h('button',{class:'plain',onclick:next},'先跳过')));
+    box.hidden=true;camp.hidden=false;ta.focus({preventScroll:true});paint();
+  }
+  /* 计时 */
+  function tick(){
+    const now=Date.now(),dt=Math.min(2,(now-wall)/1000);wall=now;
+    if(!ready||atCamp)return;
+    const x=player.getCurrentTime();if(!Number.isFinite(x))return;
+    if(playing){v.sec+=dt;const k=dayKey();S.days[k]=(S.days[k]||0)+dt;dirty+=dt;if(v.summitAt&&now-v.summitAt>7*864e5)v.revisitSec+=dt}
+    const natural=last!=null&&x>=last-.5&&x-last<6;last=x;t=x;
+    const g=v.segs[cur],top=cur===v.segs.length-1,lim=top?g.end-1.6:g.end-.25;
+    if(playing&&natural&&x>=lim&&x<g.end+6&&(!g.done||top)){v.pos=x;save();openCamp(cur);return}
+    const i=segAt(x);if(i!==cur){cur=i;drawTrail()}
+    if(dirty>5){dirty=0;v.pos=x;v.lastAt=now;save()}
+    paint();
+  }
+  const keys=e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY)$/.test(e.target.tagName)||atCamp)return;
+    if(e.key===' '){e.preventDefault();toggle()}else if(e.key==='ArrowLeft')seek(t-10);else if(e.key==='ArrowRight')seek(t+10);else if(e.key==='n'||e.key==='N'){e.preventDefault();note()}};
+  const keep=()=>{if(ready&&!atCamp)v.pos=t;v.lastAt=Date.now();save()};
+  const size=()=>{drawTrail();paint()};
+  document.addEventListener('keydown',keys);addEventListener('pagehide',keep);addEventListener('resize',size);
+  leave=()=>{document.removeEventListener('keydown',keys);removeEventListener('pagehide',keep);removeEventListener('resize',size);if(find(id))keep()};
+  app.append(h('div',{class:'study'},
+    h('header',{class:'sbar'},h('div',{},h('button',{class:'plain',style:'padding-left:0',onclick:()=>location.hash=li?'#/list/'+li.id:'#/'},li?'← 课程':'← 书架')),h('div',{class:'name',title:v.title},v.title),left),fail,
+    stage,trail,h('div',{class:'legname'},name,stat),
+    h('div',{class:'ctl'},h('button',{onclick:()=>seek(t-10)},'后退 10 秒'),playB,rate,h('button',{onclick:()=>seek(v.segs[cur].start,true)},'重听本段'),
+      h('button',{class:'note',onclick:note},'记一笔'),h('button',{onclick:()=>{if(ready&&!atCamp)openCamp(cur)}},'这段学完了'),openB,h('button',{class:'plain',onclick:()=>location.hash='#/plan/'+id},'调整路线'))));
+  panel(S.notesOpen);notes();drawTrail();paint();
+  mount(box,id,t,{ready:p=>{ready=true;p.setPlaybackRate(S.rate);timer=setInterval(tick,250);if(want)p.playVideo()},
+    state:s=>{playing=s===1;playB.textContent=playing?'暂停':'播放';if(s===0&&!atCamp)openCamp(v.segs.length-1)},
+    fail:m=>{fail.hidden=false;fail.replaceChildren(m+' ',h('a',{href:'https://www.youtube.com/watch?v='+id,target:'_blank',rel:'noopener',style:'color:inherit'},'在 YouTube 打开'),nx>=0?h('button',{style:'margin-left:14px',onclick:()=>openItem(li.items[nx])},'跳到第 '+(nx+1)+' 课'):'')}});
+}
+
+/* ---------- 收获 ---------- */
+function md(v){
+  return '# '+v.title+'\n\nhttps://www.youtube.com/watch?v='+v.id+'\n\n## 收获\n\n'+(v.segs.filter(g=>g.got).map(g=>'- '+clock(g.start)+' '+(g.title?g.title+'：':'')+g.got).join('\n')||'（还没有）')+'\n\n## 笔记\n\n'+(v.notes.map(n=>'- '+clock(n.t)+' '+n.text).join('\n')||'（还没有）')+'\n';
+}
+const fname=s=>(s.replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60)||'笔记');
+const jump=(v,t)=>{v.pos=t;save();location.hash='#/study/'+v.id};
+function harvest(app,id){
+  const v=find(id);if(!v)return location.replace('#/');
+  const m=mountain(v,10,250,1.05,0),rest=v.segs.length-lit(v),li=listOf(id),nx=li?nextIn(li,id):-1;
+  app.append(h('div',{class:'wrap'},
+    h('div',{class:'range',style:'margin-top:0;overflow:hidden',html:`<svg width="100%" height="250" viewBox="0 0 ${m.w+20} 250" role="img" aria-label="${v.summitAt?'已登顶的山':'还没登顶的山'}">${m.s}</svg>`}),
+    h('h1',{},v.title),h('p',{class:'soft',style:'margin-top:4px'},v.summitAt?date(v.summitAt)+'登顶':'还有 '+rest+' 个营地没点亮，点亮后就登顶'),
+    h('div',{class:'stats'},[[Math.round(v.sec/60),'学习分钟'],[lit(v),'点亮营地'],[v.notes.length,'条笔记']].map(([a,b])=>h('div',{},h('b',{},a),h('span',{class:'soft small'},b)))),
+    h('div',{class:'row',style:'margin:14px 0 30px'},
+      v.summitAt&&nx>=0?h('button',{class:'main',onclick:()=>openItem(li.items[nx])},'去下一课'):null,
+      v.summitAt?h('button',{class:nx>=0?null:'main',onclick:()=>jump(v,0)},'重返这座山'):h('button',{class:'main',onclick:()=>jump(v,v.segs.find(g=>!g.done).start)},'去下一个没点亮的营地'),
+      h('button',{onclick:()=>download(fname(v.title)+'.md',md(v),'text/markdown')},'导出这份笔记'),h('button',{class:'plain',onclick:()=>location.hash=li?'#/list/'+li.id:'#/'},li?'回课程':'回书架')),
+    v.summitAt&&nx>=0?h('p',{class:'soft small',style:'margin:-16px 0 30px'},'下一课：'+lesson(li,nx)):null,
+    h('h2',{style:'margin-bottom:10px'},'收获'),
+    v.segs.map((g,i)=>h('div',{class:'quote'},h('div',{},h('button',{class:'ts',onclick:()=>jump(v,g.start)},clock(g.start)),h('div',{class:'soft small'},g.title||'营地 '+(i+1))),h('p',{class:g.got?'':'soft'},g.got||'还没写'))),
+    v.notes.length?[h('h2',{style:'margin:28px 0 10px'},'笔记'),v.notes.map(n=>h('div',{class:'quote',style:'padding:10px 0'},h('div',{},h('button',{class:'ts',onclick:()=>jump(v,n.t)},clock(n.t))),h('p',{},n.text)))]:null));
+}
+
+/* ---------- 笔记本 ---------- */
+function notebook(app){
+  const out=h('div'),q=h('input',{type:'search',placeholder:'搜索收获和笔记','aria-label':'搜索收获和笔记',style:'width:min(100%,380px)',oninput:draw});
+  function draw(){const k=q.value.trim().toLowerCase();let any=false;out.replaceChildren();
+    [...S.videos].sort((a,b)=>b.lastAt-a.lastAt).forEach(v=>{const hit=v.title.toLowerCase().includes(k);
+      const items=[...v.segs.filter(g=>g.got).map(g=>({t:g.start,text:g.got,w:'收获'})),...v.notes.map(n=>({t:n.t,text:n.text,w:'笔记'}))].filter(x=>hit||x.text.toLowerCase().includes(k)).sort((a,b)=>a.t-b.t);
+      if(!items.length)return;any=true;
+      out.append(h('h2',{style:'margin:32px 0 10px'},v.title),...items.map(x=>h('div',{class:'quote',style:'padding:10px 0'},h('div',{},h('button',{class:'ts',onclick:()=>jump(v,x.t)},clock(x.t)),h('span',{class:'soft small'},x.w)),h('p',{},x.text))))});
+    if(!any)out.append(h('p',{class:'soft',style:'margin-top:28px'},k?'没有找到“'+q.value.trim()+'”。':'还没有内容。学习时按 N 记一句，就会出现在这里。'))}
+  app.append(h('div',{class:'wrap'},h('h1',{style:'margin:20px 0 16px'},'笔记本'),h('div',{class:'row'},q,h('button',{onclick:()=>S.videos.length?download('登山课笔记 '+dayKey()+'.md',S.videos.map(md).join('\n---\n\n'),'text/markdown'):toast('还没有笔记可以导出')},'导出全部')),out));draw();
+}
+
+/* ---------- 成就 ---------- */
+function badges(){
+  const V=S.videos,sum=(f)=>V.reduce((a,v)=>a+f(v),0),camps=sum(lit),tops=V.filter(v=>v.summitAt),ns=sum(v=>v.notes.length),hrs=Object.values(S.days).reduce((a,b)=>a+b,0)/3600,days=Object.values(S.days).filter(x=>x>=60).length;
+  return[['第一盏灯','点亮第一个营地',camps,1],['第一次登顶','学完一整个视频',tops.length,1],['高海拔','登顶一个 3 小时以上的视频',tops.filter(v=>v.dur>=10800).length,1],
+    ['随手记','写满 50 条笔记',ns,50],['灯火连营','点亮 100 个营地',camps,100],['山里的常客','累计登山 30 天',days,30],['二十小时','累计学习 20 小时',hrs,20],
+    ['重返旧山','登顶一周后回去复习 5 分钟',V.some(v=>v.revisitSec>=300)?1:0,1],['群山','登顶 10 座山',tops.length,10]];
+}
+function awards(app){
+  const total=Object.values(S.days).reduce((a,b)=>a+b,0),days=Object.values(S.days).filter(x=>x>=60).length;
+  app.append(h('div',{class:'wrap'},h('h1',{style:'margin-top:20px'},'走过的路'),
+    h('div',{class:'stats'},[[S.videos.filter(v=>v.summitAt).length,'座山登顶'],[S.videos.reduce((a,v)=>a+lit(v),0),'个营地点亮'],[(total/3600).toFixed(1),'小时'],[days,'天登山']].map(([a,b])=>h('div',{},h('b',{},a),h('span',{class:'soft small'},b)))),
+    h('h2',{style:'margin-top:32px'},'徽章'),
+    h('div',{class:'badges'},badges().map(([n,d,x,g])=>{const ok=x>=g,r=h('div',{class:'badge'+(ok?'':' off')});
+      r.innerHTML=`<svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="var(${ok?'--pine':'--mist'})" stroke="var(${ok?'--pine':'--pine3'})" stroke-width="1.5" ${ok?'':'stroke-dasharray="3 4"'}/><path d="M9 33L19 18L24 24L29 14L38 33Z" fill="var(${ok?'--cap':'--ghost'})"/></svg>`;
+      r.append(h('div',{},h('div',{class:'name'},n),h('div',{class:'soft small'},d),h('div',{class:'small num'},ok?'已获得':g>1?Math.floor(x)+' / '+g:'未获得')));return r})),
+    h('h2',{style:'margin-top:44px'},'备份'),h('p',{class:'soft',style:'margin:6px 0 14px'},'所有记录只存在这个浏览器里。清除浏览器数据会一起清掉，所以隔一阵导出一次。'+(S.lastBackup?'上次备份：'+date(S.lastBackup)+'。':'')),
+    h('div',{class:'row'},h('button',{class:'main',onclick:exportAll},'导出备份'),h('button',{onclick:()=>$('file').click()},'从备份恢复'))));
+}
+function exportAll(){S.lastBackup=Date.now();save();download('登山课备份 '+dayKey()+'.json',JSON.stringify(S,null,1),'application/json');render()}
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
+  try{d=clean(JSON.parse(await f.text()))}catch(x){return toast('这不是登山课的备份文件')}
+  if((S.videos.length||S.lists.length)&&!confirm('用这份备份（'+d.videos.length+' 个视频、'+d.lists.length+' 门课程）替换现在的 '+S.videos.length+' 个视频、'+S.lists.length+' 门课程和全部记录？'))return;
+  S=d;save();render();toast('已恢复 '+d.videos.length+' 个视频、'+d.lists.length+' 门课程')});
+
+/* ---------- 路由 ---------- */
+function render(){
+  teardown();const app=$('app'),[,p='',id='']=location.hash.split('/');app.replaceChildren();
+  const ok=/^[\w-]{11}$/.test(id);$('nav').hidden=p==='study';
+  $('nav').replaceChildren(h('b',{},'登山课'),...[['','书架'],['notes','笔记本'],['awards','成就']].map(([k,n])=>h('button',{class:'plain','aria-current':p===k?'page':null,onclick:()=>location.hash='#/'+k},n)));
+  scrollTo(0,0);
+  if(p==='import'&&LID.test(id))importList(app,id);else if(p==='list'&&LID.test(id))course(app,id);else if(p==='start'&&ok)start(app,id);else if(p==='plan'&&ok)plan(app,id);else if(p==='study'&&ok)study(app,id);else if(p==='harvest'&&ok)harvest(app,id);else if(p==='notes')notebook(app);else if(p==='awards')awards(app);else home(app);
+  if(location.protocol==='file:')app.prepend(h('div',{class:'wrap',style:'padding-bottom:0'},h('div',{class:'notice'},'请从网页地址打开。直接双击 index.html 时，YouTube 会拒绝播放。')));
+}
+addEventListener('hashchange',render);
+addEventListener('storage',e=>{if(e.key===KEY&&!/^#\/(study|plan|start|import)/.test(location.hash)){S=load();render()}});
+render();
+</script>
+</body>
+</html>
